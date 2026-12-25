@@ -3,15 +3,18 @@
 Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `TESTING`, `DONE`.
 
 ## CTRL-001 — Establish persistent project-control system
-- Status: **IN_PROGRESS**
+- Status: **DONE**
 - Objective: establish canonical instructions, product memory, state tracking, roadmap, architecture status, and agent ownership.
 - Scope: documentation and Antigravity workspace rule only.
-- Acceptance criteria:
-  - All bootstrap files are committed to main.
-  - Commit and repository tree are verified.
-  - All critical files are read back from GitHub.
-  - Antigravity rule discovery location is documented.
-- Out of scope: application code, final technology selection, paid infrastructure, deployment.
+- Acceptance evidence:
+  - Canonical AGENTS.md and session recovery procedure are committed.
+  - Product vision, project state, task register, and changelog are committed.
+  - Architecture register, roadmap, governance ADR, and multi-agent ownership rules are committed.
+  - Antigravity workspace rule is committed at .agents/rules/project-continuity.md with valid `trigger: always_on` frontmatter.
+  - All root and nested bootstrap files were read back from GitHub main successfully.
+  - GitHub main branch exists and the resulting commit chain was checked.
+- Out of scope and not performed: application code, final technology selection, paid infrastructure, deployment.
+- Verification note: documentation/bootstrap only. No application build or test was applicable.
 
 ## ARCH-001 — Reconcile architecture assessments and submit decision proposal
 - Status: **READY**
@@ -22,7 +25,8 @@ Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `TESTING`, `DO
 - Out of scope: dependency installation, service scaffolding, paid subscriptions, production deployment.
 
 ## PROD-001 — Define minimum learner age and safety policy
-- Status: **BLOCKED** pending owner decision.
+- Status: **BLOCKED**
+- Blocker: explicit owner decision is required.
 - Objective: record the approved minimum age and corresponding safeguards.
 - Out of scope: assuming 18+ or enabling minor-facing social/real-time features.
 
