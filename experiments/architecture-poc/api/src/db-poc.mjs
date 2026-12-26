@@ -8,7 +8,7 @@ import {
   pgTable,
   uuid,
   text,
-  integer,
+  smallint,
   timestamp,
   jsonb,
   uniqueIndex,
@@ -23,9 +23,9 @@ const reviewEvents = pgTable("architecture_poc_review_events", {
   userId: uuid("user_id").notNull(),
   idempotencyKey: uuid("idempotency_key").notNull(),
   cardId: text("card_id").notNull(),
-  rating: integer("rating").notNull(),
+  rating: smallint("rating").notNull(),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true, mode: "date" }).notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull()
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
 }, (table) => ({
   userIdempotencyUnique: uniqueIndex("architecture_poc_review_events_user_idempotency_unique")
     .on(table.userId, table.idempotencyKey),
