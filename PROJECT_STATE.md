@@ -24,6 +24,7 @@ The project-control system is complete. Architecture recommendations and isolate
 - CHANGELOG.md — verified changes.
 - docs/ARCHITECTURE.md — decision register.
 - docs/architecture/ARCH-001-proposal.md — detailed proposal, POC results/status, and official version audit.
+- docs/domain/linguistics-domain-model.md — technology-neutral German dictionary model proposal.
 - docs/ROADMAP.md — phased roadmap.
 - docs/adr/0001-project-control-and-initial-status.md — accepted governance ADR.
 - docs/adr/0002-proposed-technology-baseline.md — proposed only, not approved.
@@ -55,6 +56,7 @@ These are POC pins / recommendations, not production approval.
 ### Verification actually completed
 - JavaScript module syntax checks previously passed on the available local Node.js 22.16.0 host runtime. Syntax-only; not a Node 26 or package-runtime test.
 - GitHub files are committed; latest verification should read back all modified files and inspect the latest Actions run.
+- A technology-neutral linguistic domain model proposal is committed; it is not a database schema or approved migration.
 - The GitHub-hosted runner smoke currently fails before allocating a runner: runner_id=0, runner name empty, zero steps, no logs. The dependent API/database jobs are skipped. Multiple runs showed this pattern.
 - No npm/pnpm package installation, Nest/Fastify runtime test, HTTP benchmark, or PostgreSQL test has executed.
 - Exact reason for runner allocation failure remains unknown because the check annotation/logs are not accessible through the current GitHub connector.
