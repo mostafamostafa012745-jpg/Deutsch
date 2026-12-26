@@ -384,3 +384,19 @@ The original POC configuration requested Node.js 26.13.1. That version is below 
 - [Expo SDK 58 release](https://expo.dev/changelog/sdk-58)
 - [pg-boss package](https://www.npmjs.com/package/pg-boss)
 - [ts-fsrs package](https://www.npmjs.com/package/ts-fsrs)
+
+
+## 13. Implementation status after architecture proposal
+
+The project owner asked to begin the application itself. A first backend vertical slice is now committed on `main` under FOUND-001:
+
+- pnpm workspace root with Node.js 26.15.1 minimum.
+- NestJS 12.7.6 NodeAdapter API.
+- Zod request/response contracts.
+- PostgreSQL 18.7 local Docker Compose setup and Drizzle 0.45.4 schema.
+- SQL migration runner with checksums.
+- Draft-only original A1 dictionary seed entries.
+- Health and dictionary lookup routes, including inflected-form lookup.
+- API integration test definitions and an application CI workflow.
+
+This implementation does not approve the complete architecture or ADR-0002. It is a small reversible starting point and still requires package installation, lockfile generation, successful build/typecheck, real database migrations, API tests, and a green CI run. Current GitHub-hosted Actions attempts fail before runner allocation; no runtime assertions have executed. See `docs/implementation/MILESTONE-001-backend-foundation.md`, `TASKS.md`, and `PROJECT_STATE.md`.
