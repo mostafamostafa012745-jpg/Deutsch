@@ -1,0 +1,23 @@
+{
+  "name": "deutsch",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @deutsch/contracts build && pnpm --filter @deutsch/database build && pnpm --filter @deutsch/api dev",
+    "build": "pnpm -r --sort --if-present run build",
+    "typecheck": "pnpm -r --sort --if-present run typecheck",
+    "test": "pnpm --filter @deutsch/api test",
+    "db:migrate": "pnpm --filter @deutsch/database db:migrate",
+    "db:seed:demo": "pnpm --filter @deutsch/database db:seed:demo",
+    "check": "pnpm build && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3"
+  }
+}
