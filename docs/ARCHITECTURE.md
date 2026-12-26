@@ -113,3 +113,22 @@ For each material decision:
 
 ## 8. Next decision task
 ARCH-001: reconcile the architecture assessments supplied by the owner and prepare one evidence-based decision proposal. Do not scaffold application services or install dependencies before the foundation is agreed.
+
+
+## 9. ARCH-001 proposal — reviewed 2026-12-26
+
+The detailed recommendation is in [docs/architecture/ARCH-001-proposal.md](architecture/ARCH-001-proposal.md), with a proposed, unaccepted decision record in [ADR-0002](adr/0002-proposed-technology-baseline.md).
+
+The leading recommendation is:
+- Node.js 26 Active LTS + pnpm workspaces.
+- NestJS 12.x with NodeAdapter as the primary backend candidate; compare against Fastify 5 standalone before locking.
+- REST + OpenAPI 3.1 + Zod 4.
+- PostgreSQL 18.x + Drizzle ORM stable 0.45.x; do not adopt the Drizzle 1.0 release-candidate line as the production baseline.
+- Next.js 16.x public web; Expo SDK 58 / React Native 0.88 mobile with expo-sqlite.
+- Better Auth stable 1.7.x only after native Expo SDK 58 proof.
+- Payload 3.x only as an optional editorial CMS after its data and identity boundaries are proven.
+- pg-boss as the initial PostgreSQL-backed jobs candidate.
+- PostgreSQL search first; defer Valkey and dedicated search until measured need.
+- S3-compatible storage and AI/speech provider adapters; no production vendor or paid service is selected.
+
+These are proposal recommendations, not APPROVED decisions. The POCs, trade-offs, version compatibility, owner decisions, and supporting official sources are recorded in the linked proposal. No application dependencies have been installed.
