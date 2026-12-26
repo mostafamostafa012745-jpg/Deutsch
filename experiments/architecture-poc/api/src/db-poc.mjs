@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import path from "node:path";
 
 import pg from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -97,7 +96,6 @@ export async function runDatabasePoc() {
       throw new Error(`Idempotency expected one insert, observed ${insertedCount}`);
     }
 
-    const eventId = randomUUID();
     const outboxEvent = await db.transaction(async (tx) => {
       const [event] = await tx.insert(reviewEvents)
         .values({
@@ -155,7 +153,7 @@ export async function runDatabasePoc() {
 
     return {
       postgresVersion,
-      driver: `pg ${(await import("pg/package.json", { with: { type: "json" } })).default.version}`,
+      driver: "node-postgres",
       concurrentInsertAttempts: 24,
       successfulIdempotentInserts: insertedCount,
       outboxCommittedAtomically: outboxCount.length === 1,
