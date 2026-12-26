@@ -1,0 +1,77 @@
+name: Deutsch Architecture POC
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experiments/architecture-poc/**"
+      - ".github/workflows/architecture-poc.yml"
+  pull_request:
+    paths:
+      - "experiments/architecture-poc/**"
+      - ".github/workflows/architecture-poc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: architecture-poc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-and-database:
+    name: API + PostgreSQL ${{ matrix.postgres }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres:
+          - "18-bookworm"
+          - "19-bookworm"
+
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_USER: deutsch
+          POSTGRES_PASSWORD: deutsch_poc_only
+          POSTGRES_DB: deutsch_poc
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U deutsch -d deutsch_poc"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    env:
+      DATABASE_URL: postgres://deutsch:deutsch_poc_only@127.0.0.1:5432/deutsch_poc
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Node.js 26 LTS
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "26.13.1"
+
+      - name: Show runtime versions
+        run: |
+          node --version
+          npm --version
+          docker image inspect postgres:${{ matrix.postgres }} --format '{{.RepoTags}}'
+
+      - name: Install pinned POC dependencies
+        working-directory: experiments/architecture-poc/api
+        run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
+
+      - name: Run API and database tests
+        working-directory: experiments/architecture-poc/api
+        run: npm test
+
+      - name: Run informational HTTP benchmark
+        working-directory: experiments/architecture-poc/api
+        run: npm run benchmark
