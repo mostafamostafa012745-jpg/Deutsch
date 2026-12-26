@@ -19,6 +19,7 @@ Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `TESTING`, `DO
   - docs/adr/0002-proposed-technology-baseline.md (proposed, not accepted)
   - Updated docs/ARCHITECTURE.md
   - experiments/architecture-poc/api/ — isolated API and DB proof-of-concept harness
+  - docs/domain/linguistics-domain-model.md — technology-neutral normalized dictionary model proposal
   - .github/workflows/architecture-poc.yml — runner smoke test, API POC, and PostgreSQL 18/19 matrix
 - Completed:
   - Compared NestJS NodeAdapter, Fastify, Hono, REST/OpenAPI/Zod, Drizzle, PostgreSQL 18/19, Better Auth, Payload, Expo offline, FSRS, pg-boss, search/cache, storage, AI/speech, and cost implications.
@@ -26,6 +27,7 @@ Statuses: `BACKLOG`, `READY`, `IN_PROGRESS`, `BLOCKED`, `REVIEW`, `TESTING`, `DO
   - Added GitHub Actions matrix for PostgreSQL 18 and 19, gated behind runner smoke test.
   - Updated POC runtime to Node.js 26.15.1 or later after identifying the critical JSON.parse fix.
   - Added official version references and explicit limits to the proposal.
+  - Added a domain model proposal for lexemes, senses, forms, glosses, examples, grammar, pronunciation, licensing, and editorial provenance.
 - Verification:
   - Static JavaScript syntax checks previously passed using the available local Node.js 22.16.0 host runtime. This is syntax-only, not dependency/runtime verification.
   - GitHub Actions runner smoke currently fails before runner allocation: runner_id=0, empty runner name, no steps/logs. API and DB dependent jobs were skipped.
