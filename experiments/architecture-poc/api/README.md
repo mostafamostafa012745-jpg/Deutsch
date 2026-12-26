@@ -24,7 +24,7 @@ This verifies a thin database primitive, not a final production schema. It does 
 
 ## Run locally
 
-Requires Node.js 26.13.1 or newer, npm, and PostgreSQL 18 or 19.
+Requires Node.js 26.15.1 or newer, npm, and PostgreSQL 18 or 19.
 
 ```bash
 cd experiments/architecture-poc/api
@@ -33,11 +33,11 @@ npm test
 npm run benchmark
 ```
 
-Set `DATABASE_URL` to run the PostgreSQL test. Without it, the DB test is skipped locally. CI supplies PostgreSQL service containers.
+Set `DATABASE_URL` to run the PostgreSQL test. Without it, the DB test is skipped locally. The workflow defines PostgreSQL 18 and 19 service containers; the latest job has not reached runner allocation.
 
-## Exact tested dependency versions
+## Exact pinned dependency versions (runtime execution pending)
 
-- Node.js: 26.13.1 (CI)
+- Node.js: 26.15.1 (requested in CI; runtime step not yet reached)
 - @nestjs/common: 12.7.6
 - @nestjs/core: 12.7.6
 - @nestjs/platform-node: 12.7.6
@@ -53,4 +53,9 @@ Dependencies are exact-pinned for this proof. This experimental folder intention
 
 ## GitHub Actions status
 
-The workflow first runs a GitHub-hosted runner smoke job, then runs the API candidates and a PostgreSQL 18/19 matrix. The most recent smoke attempts currently fail before runner allocation (runner_id=0 and no step logs); therefore no package-runtime or database assertions have run yet. This is an Actions environment blocker, not a test assertion result. See PROJECT_STATE.md and TASKS.md.
+The workflow first runs a GitHub-hosted runner smoke job, then runs the API candidates and a PostgreSQL 18/19 matrix. The latest smoke attempts fail before runner allocation (runner_id=0, runner_name empty, no steps, and no logs); the dependent API and database jobs are therefore skipped. No framework, package-runtime, benchmark, or PostgreSQL assertions have executed. This is an Actions runner/environment blocker, not a test assertion result. See PROJECT_STATE.md and TASKS.md.
+
+
+## Runtime security note
+
+Node.js 26.13.1 and earlier 26.x builds are below the critical JSON.parse memory-corruption/RCE fix. The POC now requires Node.js 26.15.1 or later. Do not run this experiment or a production service on Node 26.13.1. See the official [Node.js 26.15.1 security notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
