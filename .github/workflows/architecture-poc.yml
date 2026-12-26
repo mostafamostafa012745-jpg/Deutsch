@@ -22,7 +22,7 @@ concurrency:
 jobs:
   runner-smoke:
     name: GitHub-hosted runner availability
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Confirm runner allocation
@@ -34,7 +34,7 @@ jobs:
   api-candidates:
     name: API candidates — Node 26 LTS
     needs: runner-smoke
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -65,7 +65,7 @@ jobs:
   database-candidates:
     name: PostgreSQL ${{ matrix.postgres }} + Drizzle
     needs: runner-smoke
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
