@@ -2,8 +2,8 @@
 
 - Prepared: 2026-12-26
 - Task: ARCH-001
-- Status: **REVIEW — awaiting project-owner decision**
-- Scope: architecture proposal only. No application code, dependencies, migrations, paid services, or deployment were added.
+- Status: **IN_PROGRESS — POCs are partially implemented; GitHub-hosted runner allocation is blocked**
+- Scope: architecture review and isolated proof-of-concept harness only. No production application code, production dependencies, production schema, paid services, or deployment were added.
 - Evidence reviewed: the current Deutsch repository documents; the architecture candidates recorded from the owner's earlier assessment; official documentation/release material linked below.
 - Important limitation: the original long-form external architecture assessment is not itself stored in this repository. This proposal reconciles the technology candidates and risks preserved in the project context. If the owner has additional competing reports, they should be added under `docs/architecture/assessments/` before a final lock.
 
@@ -15,22 +15,22 @@ Build Deutsch as a **TypeScript monorepo with a modular monolith backend**, back
 
 | Area | Recommendation | Status |
 |---|---|---|
-| Runtime | Node.js 26 Active LTS; use a current patched 26.x release | RECOMMENDED — verify host/package compatibility |
+| Runtime | Node.js 26.15.1 LTS or newer patched 26.x release (26.15.1 fixes a critical JSON.parse memory-corruption issue) | RECOMMENDED — verify host/package compatibility |
 | Package manager | pnpm workspace | RECOMMENDED |
 | Repository | Monorepo | PROVISIONAL |
-| Backend | NestJS 12.x with its NodeAdapter | NEEDS POC |
-| Alternative backend | Fastify 5 standalone if NodeAdapter compatibility or package needs fail | FALLBACK |
+| Backend | NestJS 12.7.6 with its NodeAdapter | NEEDS POC |
+| Alternative backend | Fastify 5.12.10 standalone if NodeAdapter compatibility or package needs fail | FALLBACK |
 | Edge/runtime-specific APIs | Hono only when a true multi-runtime/edge use case exists | DEFERRED |
-| Public web | Next.js 16.x + React 19.x | NEEDS POC |
+| Public web | Next.js 16.x + React 19.x (exact versions must satisfy Payload's peer requirements if Payload is used) | NEEDS POC |
 | Mobile | Expo SDK 58 / React Native 0.88 | RECOMMENDED — pin Expo-compatible packages together |
-| Editorial CMS | Payload 3.x, limited to content/editor workflows | OPTIONAL — NEEDS POC |
-| API contract | REST + OpenAPI 3.1 + Zod 4 | RECOMMENDED |
-| Database | PostgreSQL 18.x (18.7 at review), not brand-new 19.0 for first production baseline | RECOMMENDED |
-| Data access | Drizzle ORM stable 0.45.x + Drizzle Kit stable; no 1.0 RC in production baseline | NEEDS POC |
-| Authentication | Better Auth stable 1.7.x | NEEDS POC, especially Expo SDK 58 compatibility |
-| Background jobs | pg-boss 12.x on PostgreSQL | NEEDS POC |
+| Editorial CMS | Payload 3.97.0, limited to content/editor workflows | OPTIONAL — NEEDS POC |
+| API contract | REST + OpenAPI 3.1 + Zod 4.6.7 | RECOMMENDED |
+| Database | Compare PostgreSQL 18.7 and 19.0; both are supported. Prefer 18.7 only if provider/extension maturity is materially better; run the POC against both | RECOMMENDED |
+| Data access | Drizzle ORM 0.45.4 + Drizzle Kit 0.31.11; no 1.0 RC in production baseline | NEEDS POC |
+| Authentication | Better Auth 1.7.32 stable | NEEDS POC, especially Expo SDK 58 compatibility |
+| Background jobs | pg-boss 12.43.0 on PostgreSQL | NEEDS POC |
 | Mobile local data | expo-sqlite | RECOMMENDED |
-| Spaced repetition | ts-fsrs v6 / FSRS-7 | NEEDS POC on React Native/Hermes |
+| Spaced repetition | ts-fsrs 6.0.1 / FSRS-7 (verify Hermes and persistence behavior) | NEEDS POC on React Native/Hermes |
 | Search | PostgreSQL indexes, full-text search and trigram search first | RECOMMENDED |
 | Cache | No external cache initially; evaluate Valkey only from measured need | DEFERRED |
 | Object storage | S3-compatible provider adapter; Cloudflare R2 is a candidate, not a lock-in | PROVISIONAL |
@@ -88,7 +88,7 @@ Use a generated typed client from the OpenAPI contract. Do not duplicate request
 
 ### 3.3 Drizzle versus Prisma
 
-**Recommendation: Drizzle ORM stable 0.45.x as the leading candidate, with ordinary SQL migrations under source control.**
+**Recommendation: Drizzle ORM stable 0.45.4 as the leading candidate, with ordinary SQL migrations under source control.**
 
 Drizzle's SQL-like, TypeScript-typed approach fits a relational linguistic model and allows explicit SQL for specialized indexes, full-text/trigram search, constraints, and reporting. The stable 0.45.4 release is available; the 1.0 line remains a release-candidate series with migration/relations changes. Do not use the 1.0 RC in the initial production baseline.
 
@@ -106,7 +106,7 @@ Compare Prisma in the proof of concept for migration UX, developer productivity,
 
 **Recommendation: PostgreSQL 18.x for the first baseline; review 19.x after the ecosystem catches up.**
 
-PostgreSQL 19.0 is already released and supported as of this review, so it must not be described as unreleased. However, it is a new major line. PostgreSQL 18.7 is also supported and has had more time for hosted-provider, driver, backup, monitoring, and extension compatibility to mature. Prefer 18.x for the initial baseline unless the chosen provider or a required feature makes 19 materially better.
+PostgreSQL 19.0 is released and supported, and PostgreSQL 18.7 is also supported. The choice is not a question of whether 19 exists; it is a maturity/compatibility trade-off. Compare both with the same schema and workload, then consider the actual hosting provider, driver, backup tools, monitoring, extensions, and migration safety. The initial production major remains an owner-approved choice after the POC.
 
 Do not hardwire a provider-specific extension or feature until it is verified on the actual deployment candidate.
 
@@ -126,7 +126,7 @@ The proof must cover:
 - User deletion and session invalidation.
 - Compatibility with Drizzle migrations and PostgreSQL.
 
-Use the latest stable Better Auth release line, not a beta. Keep authentication behind an identity module so the underlying library can be replaced.
+Use the current stable Better Auth 1.7.32 line, not a beta. The official Expo guide currently documents Expo SDK 55 rather than SDK 58; that gap remains a hard POC gate. Keep authentication behind an identity module so the underlying library can be replaced.
 
 **Payload CMS recommendation: optional editorial CMS only.**
 
@@ -156,7 +156,7 @@ Use an append-only review-event model plus a derived current scheduling state:
 - Define deterministic conflict behavior when two devices review the same card offline.
 - Version the learning content so old offline caches do not corrupt current course progress.
 
-ts-fsrs v6 documents FSRS-7 support and a Node >=24 requirement. That runtime requirement does not prove the package works in React Native/Hermes; test actual device execution and time-zone/date behavior before adoption. Keep the scheduler replaceable and persist its model/version.
+ts-fsrs 6.0.1 supports FSRS-7 and requires Node >=24; its Node requirement does not prove React Native/Hermes compatibility. That runtime requirement does not prove the package works in React Native/Hermes; test actual device execution and time-zone/date behavior before adoption. Keep the scheduler replaceable and persist its model/version.
 
 ### 3.7 Background jobs, cache, and search
 
@@ -331,3 +331,54 @@ Recommended default: approve items 1–5 and 8 as **POC candidates**, not as unc
 ## 11. Outcome
 
 This is a decision proposal, not an accepted production architecture. ARCH-001 remains in REVIEW until the owner responds to the decisions above. After approval, create final accepted ADRs for the selected baseline, then implement POCs before application scaffolding.
+
+
+## 12. Version and security audit — 2026-12-26
+
+The following are the latest or currently selected versions verified from official release pages/package metadata during this review. These numbers are evidence for POC pinning, not approval to lock production dependencies.
+
+| Component | Version/status verified | Notes |
+|---|---|---|
+| Node.js | 26.15.1 LTS | Security minimum for current POC; 26.15.1 fixes a critical JSON.parse memory-corruption vulnerability affecting earlier Node 26 releases. Do not use 26.13.1 or 26.15.0. |
+| pnpm | 12 stable line | Official compatibility table lists Node 26 support. Choose and commit an exact pnpm patch when the monorepo workspace is initialized. |
+| NestJS | 12.7.6 | Includes `@nestjs/platform-node` 12.7.6. |
+| Fastify | 5.12.10 | Current stable v5 release verified; v6 was not used as a stable baseline in this POC. |
+| PostgreSQL | 18.7 and 19.0 supported | Both lines are supported. POC matrix is configured for both. |
+| Drizzle ORM | 0.45.4 | Stable candidate. |
+| Drizzle Kit | 0.31.11 | Stable migration CLI candidate. |
+| Zod | 4.6.7 | Stable 4.x candidate. |
+| Better Auth | 1.7.32 | Stable line; native Expo proof still required. |
+| Payload | 3.97.0 | Contains security fixes; match its Next/React/TypeScript peer requirements exactly. |
+| Expo | SDK 58 / React Native 0.88 | SDK-specific packages must use Expo's compatibility matrix. |
+| pg-boss | 12.43.0 | PostgreSQL-backed worker queue candidate. |
+| ts-fsrs | 6.0.1 | Supports FSRS-7; actual Hermes compatibility is unverified. |
+
+### Critical Node.js correction
+
+The original POC configuration requested Node.js 26.13.1. That version is below the security fix released in Node.js 26.15.1 on 2026-12-17. The official Node.js security notice says all earlier Node 26 releases are affected by a critical memory-corruption issue in `JSON.parse`, with potential denial of service and remote code execution under certain conditions. The POC package engine and GitHub Actions setup have now been corrected to require 26.15.1 or newer. Do not use Node 26.13.1 or 26.15.0 for Deutsch.
+
+### POC execution status
+
+- The API comparison harness and PostgreSQL 18/19 matrix are committed.
+- The CI workflow first checks allocation of a GitHub-hosted Ubuntu runner.
+- The latest observed runner-smoke job failed before runner assignment: `runner_id=0`, empty runner name, no steps, and no logs. The API and database jobs were skipped because they depend on the smoke job.
+- This does **not** demonstrate that NestJS, Fastify, Drizzle, or PostgreSQL failed. Their runtime tests have not executed.
+- Local static syntax checks were previously run using the available Node.js 22.16.0 host runtime and passed for the POC JavaScript modules. This is syntax-only evidence, not a Node 26 dependency/runtime test.
+- The current execution blocker is GitHub-hosted Actions runner allocation or repository/account Actions configuration. The available connector cannot inspect the private check annotation that would explain the precise platform failure.
+
+### Official references checked
+
+- [Node.js 26.15.1 release](https://nodejs.org/en/blog/release/v26.15.1)
+- [Node.js critical JSON.parse security notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
+- [Node.js release overview](https://nodejs.org/en/blog/release)
+- [pnpm 12 compatibility and installation](https://pnpm.io/installation)
+- [NestJS platform-node package](https://www.npmjs.com/package/@nestjs/platform-node)
+- [Fastify package](https://www.npmjs.com/package/fastify)
+- [PostgreSQL versioning policy](https://www.postgresql.org/support/versioning/)
+- [Drizzle ORM package](https://www.npmjs.com/package/drizzle-orm)
+- [Zod package](https://www.npmjs.com/package/zod)
+- [Better Auth release history](https://github.com/better-auth/better-auth/releases)
+- [Payload package](https://www.npmjs.com/package/payload)
+- [Expo SDK 58 release](https://expo.dev/changelog/sdk-58)
+- [pg-boss package](https://www.npmjs.com/package/pg-boss)
+- [ts-fsrs package](https://www.npmjs.com/package/ts-fsrs)
