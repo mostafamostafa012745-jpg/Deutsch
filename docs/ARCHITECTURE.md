@@ -28,7 +28,7 @@ A technology mentioned in an assessment is not approved by implication. No speci
 | CMS/admin | NEEDS TESTING | Evaluate Payload CMS and scoped alternatives |
 | Authentication | NEEDS TESTING | Evaluate Better Auth and cross-client alternatives |
 | ORM/data access | NEEDS TESTING | Evaluate Drizzle and alternatives; allow explicit SQL |
-| Background jobs | NEEDS TESTING | Evaluate PostgreSQL-backed queue options, including pg-boss |
+| Background jobs | NEEDS TESTING | Evaluate PostgreSQL-backed queue options, including pg-boss 12.43.0 |
 | Object storage | PROVISIONAL | S3-compatible storage; R2 is a candidate |
 | Search | PROVISIONAL | PostgreSQL FTS/trigram first; dedicated engine only if measured need |
 | Linguistic ETL | PROVISIONAL | Python batch tooling where it has clear value |
@@ -120,15 +120,26 @@ ARCH-001: reconcile the architecture assessments supplied by the owner and prepa
 The detailed recommendation is in [docs/architecture/ARCH-001-proposal.md](architecture/ARCH-001-proposal.md), with a proposed, unaccepted decision record in [ADR-0002](adr/0002-proposed-technology-baseline.md).
 
 The leading recommendation is:
-- Node.js 26 Active LTS + pnpm workspaces.
-- NestJS 12.x with NodeAdapter as the primary backend candidate; compare against Fastify 5 standalone before locking.
-- REST + OpenAPI 3.1 + Zod 4.
-- PostgreSQL 18.x + Drizzle ORM stable 0.45.x; do not adopt the Drizzle 1.0 release-candidate line as the production baseline.
+- Node.js 26.15.1 LTS or newer patched 26.x + pnpm workspaces.
+- NestJS 12.7.6 with NodeAdapter as the primary backend candidate; compare against Fastify 5.12.10 standalone before locking.
+- REST + OpenAPI 3.1 + Zod 4.6.7.
+- Compare PostgreSQL 18.7 and 19.0 (both supported) + Drizzle ORM stable 0.45.x; do not adopt the Drizzle 1.0 release-candidate line as the production baseline.
 - Next.js 16.x public web; Expo SDK 58 / React Native 0.88 mobile with expo-sqlite.
-- Better Auth stable 1.7.x only after native Expo SDK 58 proof.
-- Payload 3.x only as an optional editorial CMS after its data and identity boundaries are proven.
+- Better Auth 1.7.32 1.7.x only after native Expo SDK 58 proof.
+- Payload 3.97.0 only as an optional editorial CMS after its data and identity boundaries are proven.
 - pg-boss as the initial PostgreSQL-backed jobs candidate.
 - PostgreSQL search first; defer Valkey and dedicated search until measured need.
 - S3-compatible storage and AI/speech provider adapters; no production vendor or paid service is selected.
 
 These are proposal recommendations, not APPROVED decisions. The POCs, trade-offs, version compatibility, owner decisions, and supporting official sources are recorded in the linked proposal. No application dependencies have been installed.
+
+
+### POC execution and security update (2026-12-26)
+
+The API and database experiment harness is stored under `experiments/architecture-poc/api/`. It compares NestJS NodeAdapter and Fastify with identical route contracts and configures PostgreSQL 18/19 database checks.
+
+GitHub Actions has not successfully allocated a hosted runner: the runner smoke job fails before step execution with `runner_id=0`, no runner name, and no logs. Therefore the framework and database runtime comparisons have not been executed. Local Node 22.16.0 static syntax checks passed, but do not establish Node 26/runtime/package compatibility.
+
+The workflow and POC now require Node.js 26.15.1 or newer. Node 26.13.1 and earlier versions were below the critical JSON.parse security fix shipped in 26.15.1. See the official [security notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
+
+All technology choices remain proposal status until the POCs pass and the project owner accepts the related ADR.
