@@ -43,7 +43,7 @@ jobs:
       - name: Set up Node.js 26 LTS
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "26.13.1"
+          node-version: "26.15.1"
 
       - name: Show runtime versions
         run: |
@@ -96,7 +96,7 @@ jobs:
       - name: Set up Node.js 26 LTS
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: "26.13.1"
+          node-version: "26.15.1"
 
       - name: Install pinned POC dependencies
         working-directory: experiments/architecture-poc/api
