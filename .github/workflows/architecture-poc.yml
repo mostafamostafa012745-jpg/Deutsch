@@ -15,10 +15,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: architecture-poc-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  runner-smoke:
+    name: GitHub-hosted runner availability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner allocation
+        run: |
+          echo "GitHub-hosted Ubuntu runner allocated successfully."
+          uname -a
+          date -u
+
   api-candidates:
     name: API candidates — Node 26 LTS
-    runs-on: ubuntu-latest
+    needs: runner-smoke
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout
