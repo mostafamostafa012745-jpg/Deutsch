@@ -224,6 +224,8 @@ Do not create every package empty in advance. Create each boundary when its firs
 
 ## 5. Minimum data architecture before feature code
 
+The language-domain design is expanded in [docs/domain/linguistics-domain-model.md](../domain/linguistics-domain-model.md). It is a technology-neutral proposal covering lexemes, senses, forms, grammatical features, glosses, examples, valency, pronunciation, licensing, provenance, and editorial revisions.
+
 The first schema proposal should account for these groups:
 
 ### Identity and account
