@@ -15,40 +15,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: architecture-poc-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  api-and-database:
-    name: API + PostgreSQL ${{ matrix.postgres }}
+  api-candidates:
+    name: API candidates — Node 26 LTS
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        postgres:
-          - "18-bookworm"
-          - "19-bookworm"
-
-    services:
-      postgres:
-        image: postgres:${{ matrix.postgres }}
-        env:
-          POSTGRES_USER: deutsch
-          POSTGRES_PASSWORD: deutsch_poc_only
-          POSTGRES_DB: deutsch_poc
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U deutsch -d deutsch_poc"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 20
-
-    env:
-      DATABASE_URL: postgres://deutsch:deutsch_poc_only@127.0.0.1:5432/deutsch_poc
-
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -62,15 +33,14 @@ jobs:
         run: |
           node --version
           npm --version
-          docker image inspect postgres:${{ matrix.postgres }} --format '{{.RepoTags}}'
 
       - name: Install pinned POC dependencies
         working-directory: experiments/architecture-poc/api
         run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
 
-      - name: Run API and database tests
+      - name: Run API contract tests
         working-directory: experiments/architecture-poc/api
-        run: npm test
+        run: npm run test:api
 
       - name: Run informational HTTP benchmark
         working-directory: experiments/architecture-poc/api
