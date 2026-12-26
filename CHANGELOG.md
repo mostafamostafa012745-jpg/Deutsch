@@ -37,3 +37,14 @@ All entries describe verified repository changes, not future plans.
 - Documented German homograph, morphology, case-government, search-normalization, and publication-version constraints.
 - Linked the proposal from the architecture register and ARCH-001 report.
 - No production schema, migration, or database dependency was created.
+
+
+## 2026-12-26 — First application backend foundation
+- Added a pnpm workspace with API, contracts, and database packages.
+- Added NestJS API using the NodeAdapter, health endpoints, environment validation, Zod request validation, and development Swagger documentation.
+- Added PostgreSQL/Drizzle schema and initial SQL migration for lexemes, senses, glosses, inflected forms, examples, and source provenance.
+- Added a checksum-aware migration runner and idempotent development-only A1 demo seed.
+- Added dictionary lookup by lemma or inflected form, including multiple lexical matches.
+- Added local PostgreSQL 18.7 Docker Compose service.
+- Added application CI workflow for build, typecheck, migration, seed, and API integration tests.
+- Runtime verification, dependency lockfile generation, and a green CI run remain pending. No production authentication, AI, speech, community, paid service, or production deployment was added.
