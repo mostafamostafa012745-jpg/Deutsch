@@ -49,3 +49,8 @@ Set `DATABASE_URL` to run the PostgreSQL test. Without it, the DB test is skippe
 - rxjs: 7.8.2
 
 Dependencies are exact-pinned for this proof. This experimental folder intentionally does not establish the final monorepo package manager or replace the future workspace lockfile.
+
+
+## GitHub Actions status
+
+The workflow first runs a GitHub-hosted runner smoke job, then runs the API candidates and a PostgreSQL 18/19 matrix. The most recent smoke attempts currently fail before runner allocation (runner_id=0 and no step logs); therefore no package-runtime or database assertions have run yet. This is an Actions environment blocker, not a test assertion result. See PROJECT_STATE.md and TASKS.md.
