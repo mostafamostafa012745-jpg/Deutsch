@@ -29,3 +29,11 @@ All entries describe verified repository changes, not future plans.
 - Corrected POC Node requirement to 26.15.1 or newer after identifying the critical JSON.parse security fix; removed the earlier unsafe 26.13.1 pin.
 - Aligned Drizzle smallint/default declarations with the SQL migration.
 - GitHub Actions hosted runner currently fails before allocation (runner_id=0, no steps/logs); API and DB jobs are skipped. No dependency installation, runtime API benchmark, or database test has executed.
+
+
+## 2026-12-26 — German dictionary domain model proposal
+- Added a technology-neutral model that separates lexemes, senses, inflected forms, grammatical features, glosses, examples, valency frames, pronunciation, and lexical relations.
+- Defined source/license/provenance tracking and editorial revision safeguards so imports cannot silently overwrite human corrections.
+- Documented German homograph, morphology, case-government, search-normalization, and publication-version constraints.
+- Linked the proposal from the architecture register and ARCH-001 report.
+- No production schema, migration, or database dependency was created.
