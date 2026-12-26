@@ -44,7 +44,7 @@ async function verifyAdapter(t, adapterName, startServer) {
       body: JSON.stringify(validReview)
     }
   );
-  assert.equal(acceptedReview.status, 201 === acceptedReview.status ? 201 : 200);
+  assert.ok([200, 201].includes(acceptedReview.status), `unexpected create status: ${acceptedReview.status}`);
   const acceptedBody = await acceptedReview.json();
   assert.equal(acceptedBody.accepted, true);
   assert.equal(acceptedBody.cardId, validReview.cardId);
