@@ -143,3 +143,8 @@ GitHub Actions has not successfully allocated a hosted runner: the runner smoke 
 The workflow and POC now require Node.js 26.15.1 or newer. Node 26.13.1 and earlier versions were below the critical JSON.parse security fix shipped in 26.15.1. See the official [security notice](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
 
 All technology choices remain proposal status until the POCs pass and the project owner accepts the related ADR.
+
+
+### Linguistics domain model proposal
+
+The technology-neutral German dictionary model is documented in [docs/domain/linguistics-domain-model.md](domain/linguistics-domain-model.md). It separates lexemes, senses, inflected forms, grammatical features, glosses, examples, valency frames, pronunciation, source/licensing, and editorial revisions. This is a domain proposal, not an approved schema or migration.
