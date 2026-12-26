@@ -19,3 +19,13 @@ All entries describe verified repository changes, not future plans.
 - Compared backend framework, API contract, database/ORM, auth/CMS, mobile offline, queue, search, cache, storage, AI/speech, cost, and operational choices against official documentation and release information.
 - Added explicit proof-of-concept tasks and owner approval gates.
 - No dependencies were installed; no application code, database, paid services, or deployment were added.
+
+
+## 2026-12-26 — Architecture POC harness and runner diagnostics
+- Added isolated NestJS NodeAdapter vs Fastify API candidates and common Zod contract tests.
+- Added an informational HTTP benchmark.
+- Added PostgreSQL review-event and outbox migration plus Drizzle idempotency, atomic outbox, and rollback proof.
+- Added GitHub Actions runner smoke test and PostgreSQL 18/19 matrix.
+- Corrected POC Node requirement to 26.15.1 or newer after identifying the critical JSON.parse security fix; removed the earlier unsafe 26.13.1 pin.
+- Aligned Drizzle smallint/default declarations with the SQL migration.
+- GitHub Actions hosted runner currently fails before allocation (runner_id=0, no steps/logs); API and DB jobs are skipped. No dependency installation, runtime API benchmark, or database test has executed.
