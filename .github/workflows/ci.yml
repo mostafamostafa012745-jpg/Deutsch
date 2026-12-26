@@ -13,7 +13,7 @@ permissions:
 jobs:
   verify:
     name: Build, typecheck, migration, seed, and API tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 25
 
     services:
