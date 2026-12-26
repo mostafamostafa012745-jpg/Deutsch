@@ -20,10 +20,10 @@ import {
 import { environment } from "../config/environment.js";
 import { DatabaseService } from "../database/database.service.js";
 
-const visibleStatuses =
+const visibleStatuses: Array<"draft" | "in_review" | "published"> =
   environment.NODE_ENV === "production"
-    ? (["published"] as const)
-    : (["draft", "in_review", "published"] as const);
+    ? ["published"]
+    : ["draft", "in_review", "published"];
 
 @Injectable()
 export class DictionaryService {
